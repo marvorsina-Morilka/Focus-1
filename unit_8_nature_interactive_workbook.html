@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 8: Nature — Interactive English Workbook (pp. 96–97)</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              300: '#fdba74',
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #fffaf5;
+      color: #1f2937;
+    }
+
+    /* Custom subtle animations */
+    .pop-in {
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Word Search Cell */
+    .ws-cell {
+      width: 2.35rem;
+      height: 2.35rem;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    @media (min-width: 640px) {
+      .ws-cell {
+        width: 2.75rem;
+        height: 2.75rem;
+      }
+    }
+    .ws-cell:hover {
+      transform: scale(1.06);
+    }
+    .ws-cell.selected {
+      background-color: #f97316;
+      color: #ffffff;
+      border-color: #ea580c;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(249, 115, 22, 0.35);
+    }
+    .ws-cell.example-row {
+      background-color: #ffedd5;
+      color: #c2410c;
+      border-color: #fb923c;
+      font-weight: 800;
+    }
+
+    /* Single-letter input box */
+    .letter-box {
+      width: 1.9rem;
+      height: 2.2rem;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1rem;
+      text-transform: lowercase;
+      border: 2px solid #d1d5db;
+      border-radius: 0.45rem;
+      transition: all 0.15s ease;
+      background: #ffffff;
+    }
+    @media (min-width: 640px) {
+      .letter-box {
+        width: 2.15rem;
+        height: 2.4rem;
+      }
+    }
+    .letter-box:focus {
+      outline: none;
+      border-color: #f97316;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+    }
+    .letter-box.prefilled {
+      background-color: #fff7ed;
+      border-color: #fdba74;
+      color: #c2410c;
+      text-transform: none;
+    }
+    .letter-box.correct {
+      background-color: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #15803d !important;
+    }
+    .letter-box.incorrect {
+      background-color: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #b91c1c !important;
+    }
+
+    /* Inline gap input */
+    .gap-input {
+      border-bottom: 2px solid #9ca3af;
+      background: #fff;
+      padding: 0.15rem 0.45rem;
+      border-radius: 0.35rem 0.35rem 0 0;
+      font-weight: 600;
+      color: #111827;
+      transition: all 0.15s ease;
+    }
+    .gap-input:focus {
+      outline: none;
+      border-bottom-color: #f97316;
+      background: #fff7ed;
+    }
+    .gap-input.correct {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
+    }
+    .gap-input.incorrect {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+      color: #b91c1c;
+    }
+
+    /* Word Bank Chips */
+    .word-chip {
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .word-chip:hover:not(.used):not(.example) {
+      transform: translateY(-1px);
+      background-color: #ffedd5;
+      border-color: #f97316;
+      color: #c2410c;
+    }
+    .word-chip.used {
+      opacity: 0.38;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+    .word-chip.example {
+      opacity: 0.55;
+      text-decoration: line-through;
+      cursor: default;
+      background: #f3f4f6;
+      border-color: #d1d5db;
+    }
+
+    /* Ex 4 Blank Slots */
+    .ex4-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 6.2rem;
+      padding: 0.15rem 0.55rem;
+      border-bottom: 2px dashed #f97316;
+      background: #fff7ed;
+      border-radius: 0.4rem;
+      font-weight: 700;
+      color: #c2410c;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin: 0 0.15rem;
+    }
+    .ex4-slot.active {
+      background: #ffedd5;
+      border-style: solid;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25);
+    }
+    .ex4-slot.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      border-style: solid;
+      color: #15803d;
+    }
+    .ex4-slot.incorrect {
+      background: #fee2e2;
+      border-color: #dc2626;
+      border-style: solid;
+      color: #b91c1c;
+    }
+
+    /* Multiple Choice Pills (Ex 7) */
+    .mc-pill {
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .mc-pill.selected {
+      background-color: #f97316;
+      color: #fff;
+      border-color: #ea580c;
+      box-shadow: 0 2px 6px rgba(249, 115, 22, 0.3);
+    }
+    .mc-pill.correct {
+      background-color: #16a34a !important;
+      color: #fff !important;
+      border-color: #15803d !important;
+    }
+    .mc-pill.incorrect {
+      background-color: #dc2626 !important;
+      color: #fff !important;
+      border-color: #b91c1c !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- Sticky Top Score & Action Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-orange-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white font-black text-xl flex items-center justify-center shadow">
+          8
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-gray-900 leading-tight">
+            Unit 8: Nature <span class="text-orange-600">8.1 Vocabulary</span>
+          </h1>
+          <p class="text-xs text-gray-500 font-medium">Pages 96–97 • Interactive Workbook</p>
+        </div>
+      </div>
+
+      <!-- Progress & Score -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center gap-2 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-full">
+          <span class="text-xs font-semibold text-orange-700">Score:</span>
+          <span id="global-score" class="text-sm font-black text-orange-600">0 / 48</span>
+          <div class="w-16 sm:w-24 h-2 bg-orange-200 rounded-full overflow-hidden">
+            <div id="global-progress-bar" class="h-full bg-orange-500 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <button onclick="checkAll()" class="px-3.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+          Check All
+        </button>
+        <button onclick="resetAll()" class="px-3.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-bold border border-gray-300 transition active:scale-95">
+          Reset All
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Textbook Hero Banner -->
+  <section class="bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-7 sm:py-9 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase mb-2">
+          <span>Vocabulary</span>
+          <span>•</span>
+          <span>Geography</span>
+          <span>•</span>
+          <span>Animals</span>
+          <span>•</span>
+          <span>Collocations</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black tracking-tight">8 Nature</h2>
+        <p class="text-orange-50 text-sm sm:text-base mt-1 font-medium">
+          Complete all 8 exercises below. Click letters, chips, or type directly into the boxes!
+        </p>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-center">
+        <div class="w-16 h-16 rounded-full border-4 border-white/80 bg-white text-orange-600 font-black text-2xl flex items-center justify-center shadow-lg">
+          8.1
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workbook Content -->
+  <main class="max-w-5xl mx-auto px-4 mt-8 space-y-8">
+
+    <!-- ==================== EXERCISE 1 ==================== -->
+    <section id="ex1" class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+      <div class="bg-orange-50/70 border-b border-orange-100 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold tracking-wider uppercase text-orange-600 bg-orange-100 px-2.5 py-0.5 rounded-full mb-1">
+            Show What You Know • Page 96
+          </span>
+          <h3 class="text-lg font-extrabold text-gray-900">
+            1. Find seven more words in the word search and write them under the correct headings.
+          </h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="ex1-badge" class="text-xs font-bold text-gray-500 bg-white border border-gray-200 px-2.5 py-1 rounded-full">0 / 7</span>
+          <button onclick="checkEx1()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">Check</button>
+          <button onclick="toggleAnswersEx1()" id="ex1-show-btn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 text-xs font-bold transition">Show Answers</button>
+        </div>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        <!-- Word Search Grid -->
+        <div>
+          <p class="text-xs text-gray-500 font-medium mb-3">Click letters in the grid to highlight words you find:</p>
+          <div id="word-search-grid" class="inline-grid grid-cols-9 gap-1.5 p-3 bg-orange-50/50 rounded-2xl border border-orange-100"></div>
+          <div class="mt-2 flex items-center justify-between max-w-sm">
+            <span class="text-xs text-gray-400">Row 2 is highlighted as an example (CROCODILE).</span>
+            <button onclick="clearWordSearchHighlights()" class="text-xs font-semibold text-orange-600 hover:underline">Clear highlights</button>
+          </div>
+        </div>
+
+        <!-- Categorized Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div class="bg-green-50/50 border border-green-200/70 rounded-xl p-4">
+            <h4 class="font-extrabold text-green-800 text-sm mb-3 flex items-center gap-1.5">
+              <span>🌿</span> Plants (4 words)
+            </h4>
+            <div class="space-y-2.5">
+              <input type="text" data-ex="ex1" data-group="plants" placeholder="1. e.g. tree" class="w-full gap-input text-sm py-1.5 px-2.5 border border-gray-200 rounded-lg" />
+              <input type="text" data-ex="ex1" data-group="plants" placeholder="2." class="w-full gap-input text-sm py-1.5 px-2.5 border border-gray-200 rounded-lg" />
+              <input type="text" data-ex="ex1" data-group="plants" placeholder="3." class="w-full gap-input text-sm py-1.5 px-2.5 border border-gray-200 rounded-lg" />
+              <input type="text" data-ex="ex1" data-group="plants" placeholder="4." class="w-full gap-input text-sm py-1.5 px-2.5 border border-gray-200 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="bg-amber-50/50 border border-amber-200/70 rounded-xl p-4">
+            <h4 class="font-extrabold text-amber-800 text-sm mb-3 flex items-center gap-1.5">
+              <span>🐾</span> Animals (3 more words)
+            </h4>
+            <div class="space-y-2.5">
+              <div class="w-full text-sm py-1.5 px-2.5 rounded-lg bg-orange-100/70 text-orange-700 font-bold italic border border-orange-200">
+                crocodile (example)
+              </div>
+              <input type="text" data-ex="ex1" data-group="animals" placeholder="1." class="w-full gap-input text-sm py-1.5 px-2.5 border border-gray-200 rounded-lg" />
+              <input type="text" data-ex="ex1" data-group="animals" placeholder="2." class="w-full gap-input text-sm py-1.5 px-2.5 border border-gray-200 rounded-lg" />
+              <input type="text" data-ex="ex1" data-group="animals" placeholder="3." class="w-full gap-input text-sm py-1.5 px-2.5 border border-gray-200 rounded-lg" />
+              <input type="text" data-ex="ex1" data-group="animals" placeholder="4. (bonus if found)" class="w-full gap-input text-sm py-1.5 px-2.5 border border-gray-200 rounded-lg" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EXERCISE 2 ==================== -->
+    <section id="ex2" class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+      <div class="bg-orange-50/70 border-b border-orange-100 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold tracking-wider uppercase text-orange-600 bg-orange-100 px-2.5 py-0.5 rounded-full mb-1">
+            Word Store 8A | Geography • Page 96
+          </span>
+          <h3 class="text-lg font-extrabold text-gray-900">
+            2. Complete the sentences with one word in each gap. The first and last letters are given.
+          </h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="ex2-badge" class="text-xs font-bold text-gray-500 bg-white border border-gray-200 px-2.5 py-1 rounded-full">0 / 7</span>
+          <button onclick="checkEx2()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">Check</button>
+          <button onclick="toggleAnswersEx2()" id="ex2-show-btn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 text-xs font-bold transition">Show Answers</button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm sm:text-base">
+        <p class="text-gray-600 bg-orange-50/50 border border-orange-100 rounded-xl px-4 py-2.5 italic">
+          Example: We sailed to a small <strong class="text-orange-600 underline decoration-orange-300">island</strong> in the middle of the ocean.
+        </p>
+
+        <ol class="space-y-3.5 list-decimal list-inside marker:font-extrabold marker:text-orange-500">
+          <li>
+            The school children went for a walk through the
+            <input type="text" data-ex="ex2" data-answer="forest" placeholder="f_____t" class="gap-input w-28 sm:w-32 text-center" />
+            to look at the trees and other plants.
+          </li>
+          <li>
+            This
+            <input type="text" data-ex="ex2" data-answer="lake" placeholder="l_____e" class="gap-input w-24 sm:w-28 text-center" />
+            is very big; in fact, it's five kilometres across from one side to the other!
+          </li>
+          <li>
+            A
+            <input type="text" data-ex="ex2" data-answer="river" placeholder="r_____r" class="gap-input w-24 sm:w-28 text-center" />
+            runs through the middle of the town and it's a popular place for kayaking.
+          </li>
+          <li>
+            We walked up to the top of the
+            <input type="text" data-ex="ex2" data-answer="mountain" placeholder="m_____n" class="gap-input w-28 sm:w-36 text-center" />
+            and had an amazing view of the land below.
+          </li>
+          <li>
+            I love swimming in our local pool but swimming in the
+            <input type="text" data-ex="ex2" data-answer="sea" placeholder="s_____a" class="gap-input w-20 sm:w-24 text-center" />
+            is much more exciting.
+          </li>
+          <li>
+            Lots of people come to see the
+            <input type="text" data-ex="ex2" data-answer="waterfall" placeholder="w_____l" class="gap-input w-32 sm:w-36 text-center" />.
+            It's about 80 metres high and it's a beautiful sight.
+          </li>
+          <li>
+            I think Africa is the hottest
+            <input type="text" data-ex="ex2" data-answer="continent" placeholder="c_____t" class="gap-input w-32 sm:w-36 text-center" />
+            in the world. Am I right?
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== EXERCISE 3 ==================== -->
+    <section id="ex3" class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+      <div class="bg-orange-50/70 border-b border-orange-100 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold tracking-wider uppercase text-orange-600 bg-orange-100 px-2.5 py-0.5 rounded-full mb-1">
+            Word Store 8B | Animals • Page 96
+          </span>
+          <h3 class="text-lg font-extrabold text-gray-900">
+            3. Read the descriptions and write the names of the wildlife. Write one letter in each space.
+          </h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="ex3-badge" class="text-xs font-bold text-gray-500 bg-white border border-gray-200 px-2.5 py-1 rounded-full">0 / 8</span>
+          <button onclick="checkEx3()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">Check</button>
+          <button onclick="toggleAnswersEx3()" id="ex3-show-btn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 text-xs font-bold transition">Show Answers</button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <div class="text-gray-600 bg-orange-50/50 border border-orange-100 rounded-xl px-4 py-3 text-sm">
+          <p class="font-medium">The biggest land animal in the world. It lives in Africa and India.</p>
+          <div class="mt-2 flex gap-1.5">
+            <span class="letter-box prefilled inline-flex items-center justify-center">e</span>
+            <span class="letter-box prefilled inline-flex items-center justify-center">l</span>
+            <span class="letter-box prefilled inline-flex items-center justify-center">e</span>
+            <span class="letter-box prefilled inline-flex items-center justify-center">p</span>
+            <span class="letter-box prefilled inline-flex items-center justify-center">h</span>
+            <span class="letter-box prefilled inline-flex items-center justify-center">a</span>
+            <span class="letter-box prefilled inline-flex items-center justify-center">n</span>
+            <span class="letter-box prefilled inline-flex items-center justify-center">t</span>
+          </div>
+        </div>
+
+        <div id="ex3-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== EXERCISE 4 ==================== -->
+    <section id="ex4" class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+      <div class="bg-orange-50/70 border-b border-orange-100 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold tracking-wider uppercase text-orange-600 bg-orange-100 px-2.5 py-0.5 rounded-full mb-1">
+            Word Store 8C | Collocations • Page 97
+          </span>
+          <h3 class="text-lg font-extrabold text-gray-900">
+            4. Complete the text with the words from the box. There are four extra words.
+          </h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="ex4-badge" class="text-xs font-bold text-gray-500 bg-white border border-gray-200 px-2.5 py-1 rounded-full">0 / 7</span>
+          <button onclick="checkEx4()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">Check</button>
+          <button onclick="toggleAnswersEx4()" id="ex4-show-btn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 text-xs font-bold transition">Show Answers</button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- Word Bank -->
+        <div>
+          <p class="text-xs font-semibold text-gray-500 mb-2">Click a word to fill the active blank (click a filled blank to clear it):</p>
+          <div id="ex4-word-bank" class="flex flex-wrap gap-2 p-3.5 bg-gray-50 rounded-xl border border-gray-200"></div>
+        </div>
+
+        <!-- Flyer Card: A Greener World -->
+        <div class="rounded-2xl border-2 border-orange-300 bg-gradient-to-br from-orange-50/70 via-white to-amber-50/60 p-5 sm:p-6 shadow-inner">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-orange-200 pb-4 mb-4">
+            <div>
+              <h4 class="text-3xl font-black text-orange-500 leading-none">A Greener World</h4>
+              <p class="text-sm text-orange-700 font-semibold mt-2 max-w-xl">
+                Are you concerned about the environment? Do you want to do something about environmental problems locally, nationally and internationally? Why not join A Greener World?
+              </p>
+            </div>
+            <div class="text-4xl sm:text-5xl select-none" aria-hidden="true">🌍🌱</div>
+          </div>
+
+          <div class="space-y-4 text-sm sm:text-base leading-relaxed">
+            <div>
+              <h5 class="font-extrabold text-gray-900 mb-2">We campaign against:</h5>
+              <ul class="space-y-2.5 list-disc list-inside marker:text-orange-500">
+                <li>
+                  air and water <strong class="text-orange-600 italic underline decoration-orange-300">pollution</strong> and all companies and countries that
+                  <span class="text-xs font-bold text-orange-600">¹</span><button type="button" class="ex4-slot" data-slot="0" onclick="selectEx4Slot(0)">...</button>
+                  the air and water.
+                </li>
+                <li>
+                  companies that produce
+                  <span class="text-xs font-bold text-orange-600">²</span><button type="button" class="ex4-slot" data-slot="1" onclick="selectEx4Slot(1)">...</button>
+                  waste.
+                </li>
+                <li>
+                  any activities which lead to global
+                  <span class="text-xs font-bold text-orange-600">³</span><button type="button" class="ex4-slot" data-slot="2" onclick="selectEx4Slot(2)">...</button>
+                  and climate
+                  <span class="text-xs font-bold text-orange-600">⁴</span><button type="button" class="ex4-slot" data-slot="3" onclick="selectEx4Slot(3)">...</button>.
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h5 class="font-extrabold text-gray-900 mb-2">We campaign for:</h5>
+              <ul class="space-y-2.5 list-disc list-inside marker:text-orange-500">
+                <li>
+                  waste
+                  <span class="text-xs font-bold text-orange-600">⁵</span><button type="button" class="ex4-slot" data-slot="4" onclick="selectEx4Slot(4)">...</button>
+                  so that glass, paper and aluminium can be used again.
+                </li>
+                <li>
+                  projects that are
+                  <span class="text-xs font-bold text-orange-600">⁶</span><button type="button" class="ex4-slot" data-slot="5" onclick="selectEx4Slot(5)">...</button>
+                  for the environment.
+                </li>
+              </ul>
+            </div>
+
+            <p class="font-extrabold text-gray-900 pt-2">
+              Join us today and help to
+              <span class="text-xs font-bold text-orange-600">⁷</span><button type="button" class="ex4-slot" data-slot="6" onclick="selectEx4Slot(6)">...</button>
+              our world!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EXERCISE 5 ==================== -->
+    <section id="ex5" class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+      <div class="bg-orange-50/70 border-b border-orange-100 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold tracking-wider uppercase text-orange-600 bg-orange-100 px-2.5 py-0.5 rounded-full mb-1">
+            Geography • Page 97
+          </span>
+          <h3 class="text-lg font-extrabold text-gray-900">
+            5. Complete the geographical names with one letter in each space. The first letters are given.
+          </h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="ex5-badge" class="text-xs font-bold text-gray-500 bg-white border border-gray-200 px-2.5 py-1 rounded-full">0 / 8</span>
+          <button onclick="checkEx5()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">Check</button>
+          <button onclick="toggleAnswersEx5()" id="ex5-show-btn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 text-xs font-bold transition">Show Answers</button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <p class="text-gray-600 bg-orange-50/50 border border-orange-100 rounded-xl px-4 py-2.5 text-sm">
+          Example: The five great <strong class="text-orange-600 underline decoration-orange-300">continents</strong> in the world are:
+        </p>
+        <div id="ex5-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== EXERCISE 6 ==================== -->
+    <section id="ex6" class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+      <div class="bg-orange-50/70 border-b border-orange-100 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold tracking-wider uppercase text-orange-600 bg-orange-100 px-2.5 py-0.5 rounded-full mb-1">
+            Articles with Places • Page 97
+          </span>
+          <h3 class="text-lg font-extrabold text-gray-900">
+            6. Read REMEMBER THIS. Find examples of the following geographical places 1–4 in the sentences in Exercise 5. Write their names and <em>the</em> or Ø in each gap.
+          </h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="ex6-badge" class="text-xs font-bold text-gray-500 bg-white border border-gray-200 px-2.5 py-1 rounded-full">0 / 12</span>
+          <button onclick="checkEx6()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">Check</button>
+          <button onclick="toggleAnswersEx6()" id="ex6-show-btn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 text-xs font-bold transition">Show Answers</button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- REMEMBER THIS box -->
+        <div class="bg-amber-50 border-l-4 border-orange-500 rounded-r-xl p-4 shadow-sm">
+          <h4 class="text-xs font-black tracking-widest uppercase text-orange-600 mb-1">Remember This</h4>
+          <p class="text-sm font-medium text-gray-800">
+            We use the definite article (<strong>the</strong>) with some geographical places but not with others.
+          </p>
+        </div>
+
+        <div class="text-sm text-gray-600 space-y-1 bg-gray-50 p-3.5 rounded-xl border border-gray-200">
+          <p><strong>countries:</strong> <span class="text-orange-700 italic">Portugal, Russia, Spain, Turkey, Japan, Ireland, Angola, Brazil, India</span></p>
+          <p><strong>countries which are groups of states:</strong> <span class="text-orange-700 italic">the USA</span></p>
+        </div>
+
+        <ol class="space-y-4 list-decimal list-inside marker:font-extrabold marker:text-orange-500 text-sm sm:text-base">
+          <li class="leading-loose">
+            <strong>rivers:</strong>
+            <input type="text" data-ex="ex6" data-answer="the Nile" placeholder="e.g. the ..." class="gap-input w-36 mx-1" />,
+            <input type="text" data-ex="ex6" data-answer="the Amazon River" data-alt="the Amazon" placeholder="e.g. the ..." class="gap-input w-44 mx-1" />
+          </li>
+          <li class="leading-loose">
+            <strong>cities:</strong>
+            <input type="text" data-ex="ex6" data-answer="Istanbul" placeholder="Ø / name" class="gap-input w-32 mx-1" />,
+            <input type="text" data-ex="ex6" data-answer="Tokyo" placeholder="Ø / name" class="gap-input w-28 mx-1" />,
+            <input type="text" data-ex="ex6" data-answer="San Francisco" placeholder="Ø / name" class="gap-input w-40 mx-1" />
+          </li>
+          <li class="leading-loose">
+            <strong>seas and oceans:</strong>
+            <input type="text" data-ex="ex6" data-answer="the Pacific" data-alt="the Pacific Ocean" placeholder="the ..." class="gap-input w-36 mx-1" />,
+            <input type="text" data-ex="ex6" data-answer="the Atlantic" data-alt="the Atlantic Ocean" placeholder="the ..." class="gap-input w-36 mx-1" />
+          </li>
+          <li class="leading-loose">
+            <strong>continents:</strong>
+            <input type="text" data-ex="ex6" data-answer="Europe" placeholder="continent 1" class="gap-input w-28 mx-1" />,
+            <input type="text" data-ex="ex6" data-answer="Africa" placeholder="continent 2" class="gap-input w-28 mx-1" />,
+            <input type="text" data-ex="ex6" data-answer="Asia" placeholder="continent 3" class="gap-input w-24 mx-1" />,
+            <input type="text" data-ex="ex6" data-answer="Australia" placeholder="continent 4" class="gap-input w-28 mx-1" />,
+            North and South
+            <input type="text" data-ex="ex6" data-answer="America" placeholder="continent 5" class="gap-input w-28 mx-1" />
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== EXERCISE 7 ==================== -->
+    <section id="ex7" class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+      <div class="bg-orange-50/70 border-b border-orange-100 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold tracking-wider uppercase text-orange-600 bg-orange-100 px-2.5 py-0.5 rounded-full mb-1">
+            Show What You've Learnt • Page 97
+          </span>
+          <h3 class="text-lg font-extrabold text-gray-900">
+            7. Choose the correct option.
+          </h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="ex7-badge" class="text-xs font-bold text-gray-500 bg-white border border-gray-200 px-2.5 py-1 rounded-full">0 / 5</span>
+          <button onclick="checkEx7()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">Check</button>
+          <button onclick="toggleAnswersEx7()" id="ex7-show-btn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 text-xs font-bold transition">Show Answers</button>
+        </div>
+      </div>
+
+      <div id="ex7-container" class="p-5 space-y-4 text-sm sm:text-base"></div>
+    </section>
+
+    <!-- ==================== EXERCISE 8 ==================== -->
+    <section id="ex8" class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+      <div class="bg-orange-50/70 border-b border-orange-100 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold tracking-wider uppercase text-orange-600 bg-orange-100 px-2.5 py-0.5 rounded-full mb-1">
+            Show What You've Learnt • Page 97
+          </span>
+          <h3 class="text-lg font-extrabold text-gray-900">
+            8. Complete the sentences with one word in each gap.
+          </h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="ex8-badge" class="text-xs font-bold text-gray-500 bg-white border border-gray-200 px-2.5 py-1 rounded-full">0 / 5</span>
+          <button onclick="checkEx8()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">Check</button>
+          <button onclick="toggleAnswersEx8()" id="ex8-show-btn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 text-xs font-bold transition">Show Answers</button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm sm:text-base">
+        <p class="text-gray-600 bg-orange-50/50 border border-orange-100 rounded-xl px-4 py-2.5 italic">
+          Example: Last year we went sailing in the Mediterranean <strong class="text-orange-600 underline decoration-orange-300">Sea</strong>.
+        </p>
+
+        <ol class="space-y-3.5 list-decimal list-inside marker:font-extrabold marker:text-orange-500">
+          <li>
+            In the middle of the lake, there is a beautiful
+            <input type="text" data-ex="ex8" data-answer="island" class="gap-input w-28 sm:w-32 text-center" />
+            with one tree on it.
+          </li>
+          <li>
+            Climate
+            <input type="text" data-ex="ex8" data-answer="change" class="gap-input w-28 sm:w-32 text-center" />
+            is a good phrase because it isn't just temperatures that are different. There is more rain and there are stronger winds and other things.
+          </li>
+          <li>
+            There's a big problem with water
+            <input type="text" data-ex="ex8" data-answer="pollution" class="gap-input w-28 sm:w-32 text-center" />
+            in our rivers.
+          </li>
+          <li>
+            All the fish in the river have died because of the
+            <input type="text" data-ex="ex8" data-answer="toxic" class="gap-input w-24 sm:w-28 text-center" />
+            waste from factories nearby.
+          </li>
+          <li>
+            People who live near the sea are very worried about the effects of global
+            <input type="text" data-ex="ex8" data-answer="warming" class="gap-input w-28 sm:w-32 text-center" />
+            on sea levels.
+          </li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 mt-10 text-center text-xs text-gray-400">
+    Unit 8: Nature (8.1 Vocabulary, pp. 96–97) • Interactive HTML Workbook
+  </footer>
+
+  <script>
+    // ==================== GLOBAL SCORE STATE ====================
+    const scores = { ex1: 0, ex2: 0, ex3: 0, ex4: 0, ex5: 0, ex6: 0, ex7: 0, ex8: 0 };
+    const maxScores = { ex1: 7, ex2: 7, ex3: 8, ex4: 7, ex5: 8, ex6: 12, ex7: 5, ex8: 5 };
+    const totalMax = Object.values(maxScores).reduce((a, b) => a + b, 0);
+
+    function updateGlobalScore() {
+      const current = Object.values(scores).reduce((a, b) => a + b, 0);
+      document.getElementById('global-score').textContent = `${current} / ${totalMax}`;
+      const pct = Math.round((current / totalMax) * 100);
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+
+      Object.keys(scores).forEach(ex => {
+        const badge = document.getElementById(`${ex}-badge`);
+        if (badge) {
+          badge.textContent = `${scores[ex]} / ${maxScores[ex]}`;
+          badge.className = scores[ex] === maxScores[ex]
+            ? 'text-xs font-bold text-green-700 bg-green-100 border border-green-300 px-2.5 py-1 rounded-full'
+            : 'text-xs font-bold text-gray-600 bg-white border border-gray-200 px-2.5 py-1 rounded-full';
+        }
+      });
+    }
+
+    function normalize(str) {
+      return str.trim().toLowerCase().replace(/^ø\s*/i, '').replace(/\s+/g, ' ');
+    }
+
+    // ==================== EXERCISE 1: WORD SEARCH ====================
+    const wsGridData = [
+      ['S','E','M','O','N','O','F','F','P'],
+      ['C','R','O','C','O','D','I','L','E'],
+      ['O','T','N','A','T','O','S','O','N'],
+      ['M','A','K','B','U','S','H','W','G'],
+      ['T','R','E','E','B','T','I','E','U'],
+      ['U','A','Y','T','A','E','M','R','I'],
+      ['L','G','R','A','S','S','P','O','N']
+    ];
+
+    function initEx1() {
+      const grid = document.getElementById('word-search-grid');
+      grid.innerHTML = '';
+      wsGridData.forEach((row, r) => {
+        row.forEach((letter, c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = letter;
+          btn.className = 'ws-cell rounded-lg border border-orange-200 bg-white font-bold text-gray-700 text-sm sm:text-base flex items-center justify-center shadow-sm';
+          if (r === 1) {
+            btn.classList.add('example-row');
+          }
+          btn.addEventListener('click', () => {
+            btn.classList.toggle('selected');
+          });
+          grid.appendChild(btn);
+        });
+      });
+    }
+
+    function clearWordSearchHighlights() {
+      document.querySelectorAll('#word-search-grid .ws-cell.selected').forEach(cell => {
+        cell.classList.remove('selected');
+      });
+    }
+
+    const ex1Plants = ['tree', 'bush', 'grass', 'flower'];
+    const ex1Animals = ['monkey', 'bear', 'fish', 'penguin', 'rat', 'bat'];
+    let ex1Shown = false;
+
+    function checkEx1() {
+      const plantInputs = [...document.querySelectorAll('input[data-ex="ex1"][data-group="plants"]')];
+      const animalInputs = [...document.querySelectorAll('input[data-ex="ex1"][data-group="animals"]')];
+      const usedPlants = new Set();
+      const usedAnimals = new Set();
+      let correctCount = 0;
+
+      plantInputs.forEach(inp => {
+        const val = normalize(inp.value);
+        inp.classList.remove('correct', 'incorrect');
+        if (!val) return;
+        if (ex1Plants.includes(val) && !usedPlants.has(val)) {
+          usedPlants.add(val);
+          inp.classList.add('correct');
+          correctCount++;
+        } else {
+          inp.classList.add('incorrect');
+        }
+      });
+
+      animalInputs.forEach(inp => {
+        const val = normalize(inp.value);
+        inp.classList.remove('correct', 'incorrect');
+        if (!val) return;
+        if (ex1Animals.includes(val) && !usedAnimals.has(val)) {
+          usedAnimals.add(val);
+          inp.classList.add('correct');
+          correctCount++;
+        } else {
+          inp.classList.add('incorrect');
+        }
+      });
+
+      scores.ex1 = Math.min(correctCount, maxScores.ex1);
+      updateGlobalScore();
+    }
+
+    function toggleAnswersEx1() {
+      ex1Shown = !ex1Shown;
+      const btn = document.getElementById('ex1-show-btn');
+      const plantInputs = document.querySelectorAll('input[data-ex="ex1"][data-group="plants"]');
+      const animalInputs = document.querySelectorAll('input[data-ex="ex1"][data-group="animals"]');
+      const ansAnimals = ['monkey', 'bear', 'fish', 'penguin'];
+
+      if (ex1Shown) {
+        plantInputs.forEach((inp, i) => { inp.value = ex1Plants[i] || ''; });
+        animalInputs.forEach((inp, i) => { inp.value = ansAnimals[i] || ''; });
+        checkEx1();
+        btn.textContent = 'Hide Answers';
+      } else {
+        plantInputs.forEach(inp => { inp.value = ''; inp.classList.remove('correct', 'incorrect'); });
+        animalInputs.forEach(inp => { inp.value = ''; inp.classList.remove('correct', 'incorrect'); });
+        scores.ex1 = 0;
+        updateGlobalScore();
+        btn.textContent = 'Show Answers';
+      }
+    }
+
+    // ==================== EXERCISE 2 ====================
+    let ex2Shown = false;
+    function checkEx2() {
+      let c = 0;
+      document.querySelectorAll('input[data-ex="ex2"]').forEach(inp => {
+        const val = normalize(inp.value);
+        const ans = normalize(inp.dataset.answer);
+        inp.classList.remove('correct', 'incorrect');
+        if (!val) return;
+        if (val === ans) { inp.classList.add('correct'); c++; }
+        else { inp.classList.add('incorrect'); }
+      });
+      scores.ex2 = c;
+      updateGlobalScore();
+    }
+    function toggleAnswersEx2() {
+      ex2Shown = !ex2Shown;
+      const btn = document.getElementById('ex2-show-btn');
+      document.querySelectorAll('input[data-ex="ex2"]').forEach(inp => {
+        if (ex2Shown) inp.value = inp.dataset.answer;
+        else { inp.value = ''; inp.classList.remove('correct', 'incorrect'); }
+      });
+      if (ex2Shown) checkEx2();
+      else { scores.ex2 = 0; updateGlobalScore(); }
+      btn.textContent = ex2Shown ? 'Hide Answers' : 'Show Answers';
+    }
+
+    // ==================== EXERCISE 3: ONE-LETTER BOXES ====================
+    const ex3Data = [
+      { num: 1, clue: "It's a big animal. It can be brown, black or even white. It can be dangerous but lots of young children have a toy version of it.", answer: "bear" },
+      { num: 2, clue: "This is a large cat which lives in Asia. It's got orange and black stripes.", answer: "tiger" },
+      { num: 3, clue: "This is an intelligent animal that lives in the sea. Sometimes, it looks like it's smiling!", answer: "dolphin" },
+      { num: 4, clue: "This animal lives in the forest. It has long legs and is usually brown. Its babies are very cute!", answer: "deer" },
+      { num: 5, clue: "This is the biggest animal on Earth. It lives in the sea but it isn't a fish. There are different kinds – Blue (the biggest), Killer (it is black and white and also called an Orca) and others.", answer: "whale" },
+      { num: 6, clue: "This is a dangerous kind of large fish. The Great White is the most famous. The film Jaws was about one of these.", answer: "shark" },
+      { num: 7, clue: "This creature lives on the land but is a very good swimmer. It's got very big teeth which it uses to cut trees and build its home.", answer: "beaver" },
+      { num: 8, clue: "This is the fastest animal in the world on land. It's a cat and it lives in Africa. There are black spots on its body.", answer: "cheetah" }
+    ];
+
+    function attachAutoAdvance(boxes) {
+      boxes.forEach((box, idx) => {
+        if (box.disabled) return;
+        box.addEventListener('input', () => {
+          if (box.value.length >= 1) {
+            box.value = box.value.slice(-1);
+            let next = idx + 1;
+            while (next < boxes.length && boxes[next].disabled) next++;
+            if (next < boxes.length) boxes[next].focus();
+          }
+        });
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !box.value) {
+            let prev = idx - 1;
+            while (prev >= 0 && boxes[prev].disabled) prev--;
+            if (prev >= 0) boxes[prev].focus();
+          }
+        });
+      });
+    }
+
+    function initEx3() {
+      const container = document.getElementById('ex3-container');
+      container.innerHTML = '';
+      ex3Data.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl border border-gray-200 bg-gray-50/50 flex flex-col justify-between gap-3';
+        const p = document.createElement('p');
+        p.className = 'text-sm text-gray-800';
+        p.innerHTML = `<span class="font-extrabold text-orange-600 mr-1">${item.num}.</span>${item.clue}`;
+        const boxRow = document.createElement('div');
+        boxRow.className = 'flex flex-wrap gap-1.5';
+        const boxes = [];
+        for (let i = 0; i < item.answer.length; i++) {
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.maxLength = 1;
+          inp.className = 'letter-box';
+          inp.dataset.ex3 = item.num;
+          inp.dataset.idx = i;
+          inp.dataset.letter = item.answer[i];
+          boxRow.appendChild(inp);
+          boxes.push(inp);
+        }
+        attachAutoAdvance(boxes);
+        card.appendChild(p);
+        card.appendChild(boxRow);
+        container.appendChild(card);
+      });
+    }
+
+    let ex3Shown = false;
+    function checkEx3() {
+      let c = 0;
+      ex3Data.forEach(item => {
+        const boxes = [...document.querySelectorAll(`input[data-ex3="${item.num}"]`)];
+        const word = boxes.map(b => b.value.toLowerCase()).join('');
+        const isCorrect = word === item.answer;
+        boxes.forEach(b => {
+          b.classList.remove('correct', 'incorrect');
+          if (!word) return;
+          b.classList.add(isCorrect ? 'correct' : 'incorrect');
+        });
+        if (isCorrect) c++;
+      });
+      scores.ex3 = c;
+      updateGlobalScore();
+    }
+
+    function toggleAnswersEx3() {
+      ex3Shown = !ex3Shown;
+      const btn = document.getElementById('ex3-show-btn');
+      ex3Data.forEach(item => {
+        const boxes = [...document.querySelectorAll(`input[data-ex3="${item.num}"]`)];
+        boxes.forEach((b, i) => {
+          if (ex3Shown) b.value = item.answer[i];
+          else { b.value = ''; b.classList.remove('correct', 'incorrect'); }
+        });
+      });
+      if (ex3Shown) checkEx3();
+      else { scores.ex3 = 0; updateGlobalScore(); }
+      btn.textContent = ex3Shown ? 'Hide Answers' : 'Show Answers';
+    }
+
+    // ==================== EXERCISE 4: WORD BANK ====================
+    const ex4WordBank = ['change', 'destroy', 'good', 'heating', 'hunting', 'noise', 'pollute', 'pollution', 'protect', 'recycling', 'toxic', 'warming'];
+    const ex4Answers = ['pollute', 'toxic', 'warming', 'change', 'recycling', 'good', 'protect'];
+    const ex4State = Array(7).fill(null);
+    let ex4ActiveSlot = 0;
+    let ex4Shown = false;
+
+    function renderEx4() {
+      const bank = document.getElementById('ex4-word-bank');
+      bank.innerHTML = '';
+      ex4WordBank.forEach(word => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.textContent = word;
+        const isExample = word === 'pollution';
+        const isUsed = ex4State.includes(word);
+        chip.className = 'word-chip px-3 py-1.5 rounded-full border border-orange-200 bg-white text-sm font-bold text-gray-800 shadow-sm';
+        if (isExample) chip.classList.add('example');
+        else if (isUsed) chip.classList.add('used');
+        else {
+          chip.addEventListener('click', () => {
+            if (ex4ActiveSlot === null) ex4ActiveSlot = ex4State.findIndex(v => v === null);
+            if (ex4ActiveSlot === -1) return;
+            ex4State[ex4ActiveSlot] = word;
+            const nextEmpty = ex4State.findIndex(v => v === null);
+            ex4ActiveSlot = nextEmpty === -1 ? 0 : nextEmpty;
+            renderEx4();
+          });
+        }
+        bank.appendChild(chip);
+      });
+
+      document.querySelectorAll('.ex4-slot').forEach((slotEl, idx) => {
+        slotEl.textContent = ex4State[idx] || '...';
+        slotEl.classList.toggle('active', idx === ex4ActiveSlot);
+        slotEl.classList.remove('correct', 'incorrect');
+      });
+    }
+
+    function selectEx4Slot(idx) {
+      if (ex4State[idx]) {
+        ex4State[idx] = null;
+      }
+      ex4ActiveSlot = idx;
+      renderEx4();
+    }
+
+    function checkEx4() {
+      let c = 0;
+      document.querySelectorAll('.ex4-slot').forEach((slotEl, idx) => {
+        slotEl.classList.remove('correct', 'incorrect', 'active');
+        if (!ex4State[idx]) return;
+        if (ex4State[idx] === ex4Answers[idx]) {
+          slotEl.classList.add('correct');
+          c++;
+        } else {
+          slotEl.classList.add('incorrect');
+        }
+      });
+      scores.ex4 = c;
+      updateGlobalScore();
+    }
+
+    function toggleAnswersEx4() {
+      ex4Shown = !ex4Shown;
+      const btn = document.getElementById('ex4-show-btn');
+      if (ex4Shown) {
+        ex4Answers.forEach((w, i) => ex4State[i] = w);
+        renderEx4();
+        checkEx4();
+        btn.textContent = 'Hide Answers';
+      } else {
+        ex4State.fill(null);
+        ex4ActiveSlot = 0;
+        renderEx4();
+        scores.ex4 = 0;
+        updateGlobalScore();
+        btn.textContent = 'Show Answers';
+      }
+    }
+
+    // ==================== EXERCISE 5: GEOGRAPHICAL NAMES ====================
+    const ex5Data = [
+      { num: 1, prefix: '', answer: 'Europe', suffix: ' – from Portugal in the south-west to Russia in the north-east.' },
+      { num: 2, prefix: '', answer: 'Africa', suffix: ' – with the longest river in the world, the Nile, and the biggest hot desert, the Sahara. You can see it from the south of Spain.' },
+      { num: 3, prefix: 'North and South ', answer: 'America', suffix: ' – with natural sights like the Niagara Falls and the Amazon River.' },
+      { num: 4, prefix: '', answer: 'Asia', suffix: " – the biggest continent from Istanbul, Turkey to Tokyo in Japan. Here you can find the world's highest mountains in the Himalayas." },
+      { num: 5, prefix: '', answer: 'Australia', suffix: " – the continent is also known as Australasia and Oceania. This land is famous for its kangaroos and the Great Barrier Reef, the world's largest coral reef." },
+      { num: 6, prefix: 'The two biggest ', answer: 'oceans', suffix: ':' },
+      { num: 7, prefix: 'The ', answer: 'Pacific', suffix: ' – you can sail across this from San Francisco to Japan. There are many islands like Hawaii, Fiji and the Galapagos Islands.' },
+      { num: 8, prefix: 'The ', answer: 'Atlantic', suffix: ' – from Ireland to the USA or from Angola to Brazil. Columbus sailed across this great sea. He wanted to get to India, but he found a new world.' }
+    ];
+
+    function initEx5() {
+      const container = document.getElementById('ex5-container');
+      container.innerHTML = '';
+      ex5Data.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'text-sm sm:text-base leading-relaxed flex flex-wrap items-center gap-1.5';
+        const numSpan = document.createElement('span');
+        numSpan.className = 'font-extrabold text-orange-600 mr-1';
+        numSpan.textContent = `${item.num}.`;
+        row.appendChild(numSpan);
+
+        if (item.prefix) {
+          const pre = document.createElement('span');
+          pre.textContent = item.prefix;
+          row.appendChild(pre);
+        }
+
+        const boxesWrap = document.createElement('span');
+        boxesWrap.className = 'inline-flex flex-wrap gap-1 mx-1';
+        const boxes = [];
+        for (let i = 0; i < item.answer.length; i++) {
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.maxLength = 1;
+          inp.className = 'letter-box';
+          inp.dataset.ex5 = item.num;
+          inp.dataset.letter = item.answer[i].toLowerCase();
+          if (i === 0) {
+            inp.value = item.answer[0];
+            inp.disabled = true;
+            inp.classList.add('prefilled');
+          }
+          boxesWrap.appendChild(inp);
+          boxes.push(inp);
+        }
+        attachAutoAdvance(boxes);
+        row.appendChild(boxesWrap);
+
+        const suf = document.createElement('span');
+        suf.className = 'text-gray-700';
+        suf.textContent = item.suffix;
+        row.appendChild(suf);
+
+        container.appendChild(row);
+      });
+    }
+
+    let ex5Shown = false;
+    function checkEx5() {
+      let c = 0;
+      ex5Data.forEach(item => {
+        const boxes = [...document.querySelectorAll(`input[data-ex5="${item.num}"]`)];
+        const word = boxes.map(b => b.value.toLowerCase()).join('');
+        const isCorrect = word === item.answer.toLowerCase();
+        const hasInput = boxes.slice(1).some(b => b.value.trim() !== '');
+        boxes.forEach((b, i) => {
+          if (i === 0) return;
+          b.classList.remove('correct', 'incorrect');
+          if (!hasInput) return;
+          b.classList.add(isCorrect ? 'correct' : 'incorrect');
+        });
+        if (isCorrect) c++;
+      });
+      scores.ex5 = c;
+      updateGlobalScore();
+    }
+
+    function toggleAnswersEx5() {
+      ex5Shown = !ex5Shown;
+      const btn = document.getElementById('ex5-show-btn');
+      ex5Data.forEach(item => {
+        const boxes = [...document.querySelectorAll(`input[data-ex5="${item.num}"]`)];
+        boxes.forEach((b, i) => {
+          if (i === 0) return;
+          if (ex5Shown) b.value = item.answer[i];
+          else { b.value = ''; b.classList.remove('correct', 'incorrect'); }
+        });
+      });
+      if (ex5Shown) checkEx5();
+      else { scores.ex5 = 0; updateGlobalScore(); }
+      btn.textContent = ex5Shown ? 'Hide Answers' : 'Show Answers';
+    }
+
+    // ==================== EXERCISE 6 ====================
+    let ex6Shown = false;
+    function checkEx6() {
+      let c = 0;
+      document.querySelectorAll('input[data-ex="ex6"]').forEach(inp => {
+        const val = normalize(inp.value);
+        const ans = normalize(inp.dataset.answer);
+        const alt = inp.dataset.alt ? normalize(inp.dataset.alt) : null;
+        inp.classList.remove('correct', 'incorrect');
+        if (!val) return;
+        if (val === ans || (alt && val === alt)) { inp.classList.add('correct'); c++; }
+        else { inp.classList.add('incorrect'); }
+      });
+      scores.ex6 = c;
+      updateGlobalScore();
+    }
+    function toggleAnswersEx6() {
+      ex6Shown = !ex6Shown;
+      const btn = document.getElementById('ex6-show-btn');
+      document.querySelectorAll('input[data-ex="ex6"]').forEach(inp => {
+        if (ex6Shown) inp.value = inp.dataset.answer;
+        else { inp.value = ''; inp.classList.remove('correct', 'incorrect'); }
+      });
+      if (ex6Shown) checkEx6();
+      else { scores.ex6 = 0; updateGlobalScore(); }
+      btn.textContent = ex6Shown ? 'Hide Answers' : 'Show Answers';
+    }
+
+    // ==================== EXERCISE 7: MULTIPLE CHOICE ====================
+    const ex7Data = [
+      { before: "We didn't swim in the sea because we heard that there was a four-metre long", options: ["beaver", "shark", "deer"], after: "swimming close to the beach.", correct: "shark" },
+      { before: "This was a forest but people have", options: ["cut down", "cut out", "cut off"], after: "all the trees.", correct: "cut down" },
+      { before: "Some people think that", options: ["air", "climate", "global"], after: "warming doesn't exist! Isn't it stupid?", correct: "global" },
+      { before: "We should do more to", options: ["destroy", "protect", "pollute"], after: "the environment before it's too late.", correct: "protect" },
+      { before: "They went on a safari in Africa where they saw a family of", options: ["dolphins", "lions", "bears"], after: ".", correct: "lions" }
+    ];
+    const ex7State = Array(5).fill(null);
+
+    function initEx7() {
+      const container = document.getElementById('ex7-container');
+      container.innerHTML = '';
+      ex7Data.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'leading-loose';
+        div.innerHTML = `<span class="font-extrabold text-orange-600 mr-1.5">${idx + 1}.</span> ${item.before} `;
+        const wrap = document.createElement('span');
+        wrap.className = 'inline-flex flex-wrap gap-1.5 mx-1';
+        item.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = opt;
+          btn.dataset.ex7 = idx;
+          btn.dataset.opt = opt;
+          btn.className = 'mc-pill px-3 py-0.5 rounded-full border border-orange-200 bg-orange-50/60 text-sm font-semibold text-gray-800 hover:bg-orange-100';
+          btn.addEventListener('click', () => {
+            ex7State[idx] = opt;
+            wrap.querySelectorAll('.mc-pill').forEach(b => b.classList.remove('selected', 'correct', 'incorrect'));
+            btn.classList.add('selected');
+          });
+          wrap.appendChild(btn);
+        });
+        div.appendChild(wrap);
+        const after = document.createElement('span');
+        after.textContent = ` ${item.after}`;
+        div.appendChild(after);
+        container.appendChild(div);
+      });
+    }
+
+    let ex7Shown = false;
+    function checkEx7() {
+      let c = 0;
+      ex7Data.forEach((item, idx) => {
+        const chosen = ex7State[idx];
+        document.querySelectorAll(`button[data-ex7="${idx}"]`).forEach(btn => {
+          btn.classList.remove('correct', 'incorrect');
+          if (!chosen) return;
+          if (btn.dataset.opt === chosen) {
+            if (chosen === item.correct) { btn.classList.add('correct'); c++; }
+            else { btn.classList.add('incorrect'); }
+          }
+        });
+      });
+      scores.ex7 = c;
+      updateGlobalScore();
+    }
+
+    function toggleAnswersEx7() {
+      ex7Shown = !ex7Shown;
+      const btn = document.getElementById('ex7-show-btn');
+      ex7Data.forEach((item, idx) => {
+        ex7State[idx] = ex7Shown ? item.correct : null;
+        document.querySelectorAll(`button[data-ex7="${idx}"]`).forEach(b => {
+          b.classList.remove('selected', 'correct', 'incorrect');
+          if (ex7Shown && b.dataset.opt === item.correct) b.classList.add('correct');
+        });
+      });
+      scores.ex7 = ex7Shown ? maxScores.ex7 : 0;
+      updateGlobalScore();
+      btn.textContent = ex7Shown ? 'Hide Answers' : 'Show Answers';
+    }
+
+    // ==================== EXERCISE 8 ====================
+    let ex8Shown = false;
+    function checkEx8() {
+      let c = 0;
+      document.querySelectorAll('input[data-ex="ex8"]').forEach(inp => {
+        const val = normalize(inp.value);
+        const ans = normalize(inp.dataset.answer);
+        inp.classList.remove('correct', 'incorrect');
+        if (!val) return;
+        if (val === ans) { inp.classList.add('correct'); c++; }
+        else { inp.classList.add('incorrect'); }
+      });
+      scores.ex8 = c;
+      updateGlobalScore();
+    }
+    function toggleAnswersEx8() {
+      ex8Shown = !ex8Shown;
+      const btn = document.getElementById('ex8-show-btn');
+      document.querySelectorAll('input[data-ex="ex8"]').forEach(inp => {
+        if (ex8Shown) inp.value = inp.dataset.answer;
+        else { inp.value = ''; inp.classList.remove('correct', 'incorrect'); }
+      });
+      if (ex8Shown) checkEx8();
+      else { scores.ex8 = 0; updateGlobalScore(); }
+      btn.textContent = ex8Shown ? 'Hide Answers' : 'Show Answers';
+    }
+
+    // ==================== GLOBAL ACTIONS ====================
+    function checkAll() {
+      checkEx1();
+      checkEx2();
+      checkEx3();
+      checkEx4();
+      checkEx5();
+      checkEx6();
+      checkEx7();
+      checkEx8();
+    }
+
+    function resetAll() {
+      // Reset inputs
+      document.querySelectorAll('input').forEach(inp => {
+        if (inp.disabled && inp.classList.contains('prefilled')) return;
+        inp.value = '';
+        inp.classList.remove('correct', 'incorrect');
+      });
+      // Reset word search highlights
+      clearWordSearchHighlights();
+      // Reset ex4
+      ex4State.fill(null);
+      ex4ActiveSlot = 0;
+      renderEx4();
+      // Reset ex7
+      ex7State.fill(null);
+      document.querySelectorAll('.mc-pill').forEach(b => b.classList.remove('selected', 'correct', 'incorrect'));
+      // Reset show toggles
+      ex1Shown = ex2Shown = ex3Shown = ex4Shown = ex5Shown = ex6Shown = ex7Shown = ex8Shown = false;
+      ['ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8'].forEach(ex => {
+        scores[ex] = 0;
+        const btn = document.getElementById(`${ex}-show-btn`);
+        if (btn) btn.textContent = 'Show Answers';
+      });
+      updateGlobalScore();
+    }
+
+    // Initialize everything
+    window.addEventListener('DOMContentLoaded', () => {
+      initEx1();
+      initEx3();
+      renderEx4();
+      initEx5();
+      initEx7();
+      updateGlobalScore();
+    });
+  </script>
+</body>
+</html>
